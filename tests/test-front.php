@@ -52,6 +52,18 @@ class Front_Test extends WP_UnitTestCase {
 	}
 
 	/**
+	 * A drawer class replacement must preserve menu content and custom classes.
+	 */
+	public function test_drawer_menu_links_and_custom_classes_are_preserved() {
+		$html = '<li class="keep-c-drawer c-drawer-custom c-drawer__item"><a href="/c-drawer-page/?from=c-drawer#c-drawer-anchor" data-label="c-drawer">About c-drawer</a></li><div class="c-drawer-close-zone"></div>';
+
+		$this->assertSame(
+			'<li class="keep-c-drawer c-drawer-custom c-dropdown__item"><a href="/c-drawer-page/?from=c-drawer#c-drawer-anchor" data-label="c-drawer">About c-drawer</a></li><div class="c-dropdown-close-zone"></div>',
+			apply_filters( 'snow_monkey_template_part_render_template-parts/nav/drawer', $html )
+		);
+	}
+
+	/**
 	 * Unrelated markup must remain intact.
 	 */
 	public function test_unrelated_markup_is_preserved() {

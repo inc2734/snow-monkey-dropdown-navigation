@@ -61,13 +61,26 @@ class Front {
 	}
 
 	/**
-	 * .c-drawer to .c-dropdown
+	 * Convert drawer component classes to dropdown component classes.
 	 *
 	 * @param string $html The template HTML.
 	 * @return string
 	 */
 	public function _template_part_render( $html ) {
-		return str_replace( 'c-drawer', 'c-dropdown', $html );
+		$processor = new \WP_HTML_Tag_Processor( $html );
+
+		while ( $processor->next_tag() ) {
+			foreach ( $processor->class_list() as $class_name ) {
+				if ( ! preg_match( '/^c-drawer(?:__|--|(?:-close-zone)?\z)/', $class_name ) ) {
+					continue;
+				}
+
+				$processor->remove_class( $class_name );
+				$processor->add_class( 'c-dropdown' . substr( $class_name, strlen( 'c-drawer' ) ) );
+			}
+		}
+
+		return $processor->get_updated_html();
 	}
 
 	/**
