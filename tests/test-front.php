@@ -40,6 +40,39 @@ class Front_Test extends WP_UnitTestCase {
 	}
 
 	/**
+	 * The dropdown supplies the only close button and its accessible label.
+	 */
+	public function test_drawer_uses_the_dropdown_close_button() {
+		$args = array(
+			'slug' => 'template-parts/nav/drawer',
+			'vars' => array(
+				'_display-hamburger-btn'         => true,
+				'_display-drawer-nav-search-box' => true,
+			),
+		);
+
+		$drawer_args = apply_filters( 'inc2734_wp_view_controller_get_template_part_args', $args );
+		$this->assertFalse( $drawer_args['vars']['_display-hamburger-btn'] );
+		$this->assertTrue( $drawer_args['vars']['_display-drawer-nav-search-box'] );
+		$this->assertNotSame( 'hamburger-btn', $drawer_args['vars']['_hamburger-btn-id'] );
+
+		remove_filter( 'snow_monkey_pre_template_part_render', '__return_false' );
+		ob_start();
+		try {
+			do_action( 'snow_monkey_prepend_drawer_nav' );
+		} finally {
+			$html = ob_get_clean();
+			add_filter( 'snow_monkey_pre_template_part_render', '__return_false' );
+		}
+
+		$this->assertStringContainsString( 'id="' . $drawer_args['vars']['_hamburger-btn-id'] . '"', $html );
+		$this->assertStringContainsString( 'aria-controls="drawer-nav"', $html );
+
+		$args['slug'] = 'template-parts/header/hamburger-btn';
+		$this->assertSame( $args, apply_filters( 'inc2734_wp_view_controller_get_template_part_args', $args ) );
+	}
+
+	/**
 	 * Nested menus retain their content and accessibility attributes.
 	 */
 	public function test_nested_drawer_markup_becomes_dropdown_markup() {

@@ -11,6 +11,8 @@ use Framework\Helper;
 
 class Front {
 
+	private const CLOSE_BUTTON_ID = 'snow-monkey-dropdown-navigation-close';
+
 	/**
 	 * Constructor.
 	 */
@@ -18,6 +20,7 @@ class Front {
 		add_action( 'wp_enqueue_scripts', array( $this, '_wp_enqueue_scripts' ) );
 		add_action( 'inc2734_wp_customizer_framework_load_styles', array( $this, '_load_styles' ), 11 );
 		add_filter( 'inc2734_wp_view_controller_expand_get_template_part', array( $this, '_expand_get_template_part' ), 11, 2 );
+		add_filter( 'inc2734_wp_view_controller_get_template_part_args', array( $this, '_get_template_part_args' ), 11 );
 		add_filter( 'snow_monkey_template_part_render_template-parts/nav/drawer', array( $this, '_template_part_render' ) );
 		add_action( 'snow_monkey_prepend_drawer_nav', array( $this, '_add_hamburger_btn' ) );
 		add_action( 'theme_mod_drawer-nav-type', '__return_false' );
@@ -61,6 +64,21 @@ class Front {
 	}
 
 	/**
+	 * Use the dropdown's own close button and reference it from the drawer.
+	 *
+	 * @param array $args The template part args.
+	 * @return array
+	 */
+	public function _get_template_part_args( $args ) {
+		if ( 'template-parts/nav/drawer' === $args['slug'] ) {
+			$args['vars']['_display-hamburger-btn'] = false;
+			$args['vars']['_hamburger-btn-id']      = self::CLOSE_BUTTON_ID;
+		}
+
+		return $args;
+	}
+
+	/**
 	 * Convert drawer component classes to dropdown component classes.
 	 *
 	 * @param string $html The template HTML.
@@ -100,7 +118,13 @@ class Front {
 		?>
 		<div class="<?php echo esc_attr( join( ' ', $classes ) ); ?>">
 			<div class="c-drawer__control">
-				<?php Helper::get_template_part( 'template-parts/header/hamburger-btn' ); ?>
+				<?php
+				Helper::get_template_part(
+					'template-parts/header/hamburger-btn',
+					null,
+					array( '_id' => self::CLOSE_BUTTON_ID )
+				);
+				?>
 			</div>
 		</div>
 		<?php
