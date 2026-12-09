@@ -2,8 +2,8 @@
 /**
  * Plugin name: Snow Monkey Dropdown Navigation
  * Description: Activating this plug-in changes the drawer navigation to drop navigation.
- * Version: 2.3.8
- * Tested up to: 7.1
+ * Version: 2.3.9
+ * Tested up to: 7.2
  * Requires at least: 6.7
  * Requires PHP: 7.4
  * Requires Snow Monkey: 19.0.0
